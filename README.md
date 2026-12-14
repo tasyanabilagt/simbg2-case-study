@@ -11,7 +11,7 @@
 | My role | Built SIMBG2, one of six independent back-end services |
 | API | 39 REST endpoints (34 public, 5 internal) |
 | Access control | JWT with 5 roles, role-scoped data, API-key-secured internal endpoints |
-| Tests | 227 unit tests, 87.3% line coverage (1,128 of 1,292 lines, measured at write-up) |
+| Tests | 227 unit tests, 92.2% line coverage (1,192 of 1,293 lines) and 79% branch coverage, measured with JaCoCo on 15 Dec 2026 |
 | Decisions | 20 design decisions with reasons |
 | Delivery | GitLab CI/CD builds a Docker image and deploys to a VM |
 
@@ -146,12 +146,9 @@ Access outside scope returns 403.
 
 | | |
 |-|-|
-| API overview | ![Endpoints](docs/endpoints.png) |
 | Test coverage | ![Coverage](docs/coverage.png) |
 | CI/CD pipeline | ![Pipeline](docs/pipeline.png) |
 | Status diagram | ![Status](docs/status-diagram.png) |
-
-**Endpoints by module:** Beneficiaries 11, Incident reports 7, Schools 6, Class groups 5, Home and region lookup 5, Internal 5.
 
 **Testing.** Clients for other services are interfaces and are mocked, so unit tests run without them. The REST clients are tested separately against a fake HTTP server. Coverage was measured with JaCoCo.
 
