@@ -65,32 +65,37 @@ Each service has its own database. SIMBG2 never reads another service's tables; 
 
 Each decision starts from a business need; the pattern is chosen last.
 
-**Rules and domain**
+#### Rules and domain
+
 1. **Status and quota rules live inside entities** (`verifikasi()`, `aktivasikan()`, `pesanSlot()`, `tinjau()`). There are many rules and they belong to the data, so each transition has one definition.
 2. **The domain does not know HTTP.** Violations are thrown as business exceptions and mapped to 409 in one handler.
 3. **Services orchestrate and own transactions.** Status change, quota change and history row happen in one transaction: all succeed or all roll back.
 4. **History is recorded centrally.** Every status change goes through one method, so no transition skips the audit log.
 5. **Optimistic locking on class groups.** Two simultaneous registrations cannot both take the last slot; the loser gets a 409.
 
-**Security and access**
+#### Security and access
+
 6. **JWT is validated locally** with the shared secret. No per-request call to the account service.
 7. **Two separate security filter chains.** Internal routes accept only an API key and public routes only a JWT, so neither credential works on the other.
 8. **Roles are checked before the body is read.** A wrong role always gets 403, even if the body is invalid.
 9. **Data scope is centralised** and applied in the database query, not after loading. It is computed per request, so replacing a school's operator takes effect immediately with no stale cache.
 10. **The current actor is read through an interface**, so services are easy to mock. Automatic jobs use a `SISTEM` actor.
 
-**Integration and resilience**
+#### Integration and resilience
+
 11. **Other services are called through interfaces** with timeouts. Failures become a 503, and each service decides whether the failure is fatal (reporting) or only loses an optional extra (operator options).
 12. **Local validation first.** School, scope, status and affected count are checked before calling other services, so requests that must fail do not load them.
 13. **Reports keep a historical copy** of the delivery, kitchen and menu at report time. A report stays readable with no synchronisation when another service is down.
 14. **Cross-service references are IDs only**, since each piece of data has one owning service.
 15. **Interfaces for services and narrow ports between services.** No circular dependencies and easy mocking. *Trade-off:* one extra layer compared with concrete classes.
 
-**API and data**
+#### API and data
+
 16. **DTOs are separate from entities.** Responses do not leak the table schema, and internal endpoints return no personal beneficiary data.
 17. **Third-party region data goes through the back end.** Results are cached, region codes are validated to prevent path injection, and external failures return 502.
 
-**Operations**
+#### Operations
+
 18. **Scheduled jobs stay thin.** The auto-reject job only triggers a service and uses fixed delay, so runs never overlap.
 19. **Configuration:** lazy loading stays inside the service layer, and the Asia/Jakarta time zone is set for the JVM and the database so dates and timestamps agree.
 20. **Constructor injection everywhere**, so dependencies are explicit and classes are easy to test.
